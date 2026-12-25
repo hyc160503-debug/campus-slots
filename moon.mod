@@ -15,12 +15,12 @@ version = "0.1.0"
 
 readme = "README.md"
 
-repository = ""
+repository = "https://github.com/hyc160503-debug/campus-slots"
 
 license = "Apache-2.0"
 
-keywords = [ ]
+keywords = [ "calendar", "scheduling", "education" ]
 
 preferred_target = "wasm"
 
-description = "Continuous study and meeting windows in single-day schedules"
+description = "Local study planning, group availability, recurring schedules and calendar export"
