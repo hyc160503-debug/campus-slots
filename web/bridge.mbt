@@ -18,3 +18,25 @@ pub fn import_times(source : String) -> String {
     }
   }
 }
+
+///|
+#export_name("toCalendar")
+pub fn to_calendar(
+  date : String,
+  begin : Int32,
+  length : Int32,
+  title : String,
+  uid : String,
+  stamp : String,
+) -> String {
+  if begin < 0 || begin >= 1440 || length < 1 || length > 1440 {
+    return ""
+  }
+  @lib.export_ical(
+    date,
+    { start: begin, end: begin + length, },
+    title,
+    uid~,
+    dtstamp=stamp,
+  ).unwrap_or("")
+}

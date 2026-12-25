@@ -4,6 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#153630;font-family:system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:0 auto;padding:26px 28px 20px}header,section,nav,.evt,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:14px;font-weight:650;border-bottom:1px solid #cad3c8;padding-bottom:16px}.logo{display:flex;align-items:center;gap:10px}.logo i{display:block;width:31px;height:31px;background:repeating-linear-gradient(105deg,#16654f 0 7px,transparent 7px 11px);border-radius:50%}small{font-size:13px;font-weight:450;color:#49635e}h1{font-size:clamp(26px,4vw,41px);letter-spacing:-.04em;margin:27px 0 1px}p{font-size:15px;line-height:1.65}button,input{font:inherit;border:1px solid #cbd7cf;border-radius:9px;padding:10px 9px;background:#fff;color:inherit;min-width:0}button{cursor:pointer;font-size:14px}button:hover{border-color:#176251;background:#e4f1e7}button:focus-visible,input:focus-visible{outline:3px solid #ffb776}nav{justify-content:start;margin:19px 0;flex-wrap:wrap}nav button{border-radius:32px;padding:9px 16px}button.on{background:#155843;color:white}section{align-items:stretch;gap:16px}article{flex:1;background:white;border-radius:20px;padding:25px;min-width:0;border:1px solid #e0e4db}article+article{background:#103f37;color:#fff;border:0}h2{font-size:19px;margin:0 0 18px}label{font-size:13px;flex:1;min-width:0}input{width:100%;font-size:15px;height:45px;background:#fbfcf9}label input{margin-top:6px}.evt{margin-top:9px;gap:7px}.evt input:first-child{flex:1.15}.evt input[type=time]{flex:1}.evt button{font-size:20px;padding:6px 11px;border:0;color:#864328}.minus{color:#79877d}#add{border:1px dashed #abc6b7;background:transparent;width:100%;margin-top:12px;font-weight:600}.top{margin-top:25px}.top strong{font-size:15px}#solution{font-size:clamp(30px,3.7vw,49px);letter-spacing:-.04em;margin:19px 0 5px;font-weight:640;color:#c4f4bc}.caps{letter-spacing:1.6px;font-size:12px;color:#b4d8ca;font-weight:580}#details{color:#e0f4e8;min-height:54px;margin:8px 0}#timeline{height:48px;border-radius:7px;background:repeating-linear-gradient(125deg,#4d766e 0 3px,#456961 3px 8px);position:relative;overflow:hidden;margin-top:18px}#timeline i{position:absolute;top:0;bottom:0;background:#c4f4bc;border-right:1px solid #174d42}#labels{margin:9px 0;color:#c4e2cf;font-size:13px}#windows{display:grid;gap:6px;margin-top:15px}#windows div{font-size:15px;background:#24564c;padding:12px 14px;border-radius:9px}#windows b{color:#cbf7bc}footer{margin:17px 0;font-size:13px;line-height:1.8;color:#56756b}#copy{margin-top:18px;padding:10px 16px;background:#c4f4bc;color:#114538;font-weight:650;border:0}#copy:disabled{display:none}
 @media(max-width:860px){main{max-width:590px;padding:16px}section{flex-direction:column}article{padding:19px}.evt{gap:4px}nav{gap:6px}nav button{padding:8px 12px}input{padding:6px 3px}header small{font-size:11px}.evt button{padding:5px}#solution{font-size:35px}}@media(max-width:400px){.evt{display:grid;grid-template-columns:1fr auto 1fr 21px}.evt input:first-child{grid-column:span 4;height:30px;border:none}.flex{gap:4px}article{padding:12px}label{font-size:12px}input{font-size:13px}}
 details{margin-top:15px;font-size:14px;line-height:1.6}summary{cursor:pointer;font-weight:650}textarea{font:inherit;width:100%;resize:vertical;padding:9px;margin:8px 0;border:1px solid #acd0c1;border-radius:9px}#warn{color:#a9370e;display:block}#load{margin-right:8px}
+#cal{border-top:1px solid #488075;padding-top:14px}#cal label{color:white;display:block}#cal input{color:#11372a}#cal button{margin-top:12px}#cal .flex{margin:10px 0}#hint{font-size:13px;color:#d2f4df;display:block}
 </style>
 <main>
 <header><div class="logo"><i></i>课间余量</div><small>离线运行 · 数据不离开设备</small></header>
@@ -18,7 +19,11 @@ details{margin-top:15px;font-size:14px;line-height:1.6}summary{cursor:pointer;fo
 <button id="load">检查并替换</button><span id="warn" role="status"></span></details>
 </article><article aria-live="polite"><div class="caps">连续空档 · 建议开始时间</div>
 <div id="solution"></div><p id="details"></p><div id="timeline"></div><div class="flex" id="labels"></div>
-<div id="windows"></div><button id="copy">复制时间建议</button></article></section>
+<div id="windows"></div><button id="copy">复制时间建议</button>
+<details id="cal"><summary>导出到日历</summary>
+<div class="flex"><label>日期<input id="date" type="date"></label><label>开始时间<input id="begin" type="time"></label></div>
+<label>日程标题<input id="summary" maxlength="120" value="专注复习"></label>
+<button id="save">下载 .ics 文件</button><span id="hint" role="status">使用当地时间，仅下载文件，不会自动修改日历。</span></details></article></section>
 <footer>浅绿色表示足够长的连续空档。重叠的安排只计算一次，结束时刻可以与下一项安排的开始时刻相同。仅计算同一天，刷新后恢复示例。<br>Campus Slots · MoonBit · 示例均为虚构</footer>
 </main>
 <script type="module">
@@ -31,9 +36,24 @@ const demos=[
  ['08:00','22:00',45,[]]]
 const minute=s=>s?Number(s.slice(0,2))*60+Number(s.slice(3,5)):-1
 const fmt=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
-let rec=''
+let rec='',choices=[]
+const local=new Date()
+$('date').value=new Date(local.getTime()-local.getTimezoneOffset()*60000).toISOString().slice(0,10)
+$('save').onclick=()=>{
+ const start=minute($('begin').value)
+ if(!choices.some(([l,r])=>l<=start&&start<=r)){$('hint').textContent='请选择绿色空档内且能完成整个任务的开始时间。';return}
+ const ts=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('')+'@campus-slots.local'
+ const data=toCalendar($('date').value,start,Number($('dur').value),$('summary').value,id,ts)
+ if(!data){$('hint').textContent='请检查日期和标题。';return}
+ const blob=new Blob([data],{type:'text/calendar;charset=utf-8'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob);link.download='campus-'+$('date').value+'.ics';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ $('hint').textContent='已生成单次日程，打开下载文件可添加到日历。'
+}
 function update(){
- const a=minute($('lo').value),b=minute($('hi').value),d=Number($('dur').value)
+ $('cal').hidden=true;choices=[];const a=minute($('lo').value),b=minute($('hi').value),d=Number($('dur').value)
  const list=Array.from($('events').children,r=>[minute(r.children[1].value),minute(r.children[3].value)])
  const v=Number.isInteger(d)&&d>0&&d<=1440?plan(a,b,d,list.map(x=>x.join('-')).join(',')):'invalid'
  $('windows').replaceChildren();$('timeline').replaceChildren();$('labels').replaceChildren();$('copy').disabled=true;$('copy').textContent='复制时间建议'
@@ -50,6 +70,8 @@ function update(){
  return fmt(l)+'–'+fmt(r+d)+'（最晚 '+fmt(r)+' 开始）'
  }).join('、')
  $('copy').disabled=false
+ choices=pairs;$('cal').hidden=false;$('begin').value=fmt(pairs[0][0])
+ $('hint').textContent='使用当地时间，仅下载文件，不会自动修改日历。'
 }
 function add(name='',s='',e=''){
  const r=document.createElement('div');r.className='evt';r.innerHTML='<input placeholder="事项" aria-label="事项" maxlength="20"><input type="time" aria-label="占用开始"><span class="minus">–</span><input type="time" aria-label="占用结束"><button aria-label="移除这一段">×</button>'
@@ -71,11 +93,11 @@ $('load').onclick=()=>{
 const buttons=[...document.querySelectorAll('nav button')]
 function edit(){buttons.forEach(b=>b.classList.remove('on'));update()}
 function reset(i){
- const [s,e,d,list]=demos[i];$('lo').value=s;$('hi').value=e;$('dur').value=d;$('events').replaceChildren()
+ $('summary').value=['专注复习','骑协碰头','录屏','专注时间'][i];const [s,e,d,list]=demos[i];$('lo').value=s;$('hi').value=e;$('dur').value=d;$('events').replaceChildren()
  list.forEach(x=>add(...x));buttons.forEach((b,j)=>b.classList.toggle('on',i===j));update()
 }
 buttons.forEach((b,i)=>b.onclick=()=>reset(i))
 $('add').onclick=()=>{add();edit();$('events').lastChild.firstChild.focus()}
 $('copy').onclick=async()=>{let msg='连续 '+$('dur').value+' 分钟可安排在 '+rec;try{await navigator.clipboard.writeText(msg);$('copy').textContent='已复制'}catch{$('details').textContent=msg;$('copy').textContent='请长按或选中上方文字复制'}}
-document.querySelector('section').addEventListener('input',edit);reset(0)
+document.querySelector('section').addEventListener('input',e=>{if(!e.target.closest('details'))edit()});reset(0)
 </script></html>

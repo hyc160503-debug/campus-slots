@@ -6,6 +6,8 @@ pub fn import_times(String) -> String
 
 pub fn plan(Int32, Int32, Int32, String) -> String
 
+pub fn to_calendar(String, Int32, Int32, String, String, String) -> String
+
 // Errors
 
 // Types and methods
