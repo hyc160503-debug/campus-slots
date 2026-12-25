@@ -12,6 +12,8 @@ pub fn group_available(Span, Array[Array[Span]], Int32, Int32) -> Array[GroupWin
 
 pub fn rank_group(Array[GroupWindow], Array[Int32], Int32) -> GroupCandidate?
 
+pub fn repeat_available(Array[WeekdaySchedule], Int32, min_days? : Int32, min_starts? : Int32) -> Array[RepeatWindow]?
+
 pub fn solve(Int32, Int32, Int32, String) -> String
 
 // Errors
@@ -38,9 +40,23 @@ pub(all) struct Plan {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct RepeatWindow {
+  earliest : Int32
+  latest : Int32
+  weekdays : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Span {
   start : Int32
   end : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WeekdaySchedule {
+  weekday : Int32
+  bounds : Span
+  busy : Array[Span]
 }
 
 #derive(Eq, @debug.Debug)
