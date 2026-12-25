@@ -8,11 +8,20 @@ import {
 // Values
 pub fn available(Span, Array[Span], Int32) -> Plan?
 
+pub fn group_available(Span, Array[Array[Span]], Int32, Int32) -> Array[GroupWindow]?
+
 pub fn solve(Int32, Int32, Int32, String) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct GroupWindow {
+  earliest : Int32
+  latest : Int32
+  members : Array[Int32]
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Plan {
   longest : Int32
