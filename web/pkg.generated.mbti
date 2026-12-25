@@ -2,6 +2,8 @@
 package "hyc160503-debug/campus_slots/web"
 
 // Values
+pub fn import_times(String) -> String
+
 pub fn plan(Int32, Int32, Int32, String) -> String
 
 // Errors
