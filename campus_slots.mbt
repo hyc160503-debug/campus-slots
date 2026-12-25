@@ -64,7 +64,14 @@ pub fn available(bounds : Span, busy : Array[Span], duration : Int32) -> Plan? {
 
 ///|
 /// Compact text adapter for the UI. The library handles all time arithmetic.
-pub fn solve(lo : Int32, hi : Int32, length : Int32, blocks : String) -> String {
+pub fn solve(
+  lo : Int32,
+  hi : Int32,
+  length : Int32,
+  blocks : String,
+  before~ : Int32 = 0,
+  after~ : Int32 = 0,
+) -> String {
   let items : Array[Span] = []
   if blocks != "" {
     for row in blocks.split(",") {
@@ -77,7 +84,10 @@ pub fn solve(lo : Int32, hi : Int32, length : Int32, blocks : String) -> String 
       items.push({ start, end, })
     }
   }
-  guard available({ start: lo, end: hi, }, items, length) is Some(plan) else {
+  guard padded(items, before~, after~) is Some(occupied) else {
+    return "invalid"
+  }
+  guard available({ start: lo, end: hi, }, occupied, length) is Some(plan) else {
     return "invalid"
   }
   let out = StringBuilder()

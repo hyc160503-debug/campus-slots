@@ -12,13 +12,15 @@ pub fn export_ical(String, Span, String, uid~ : String, dtstamp~ : String, descr
 
 pub fn group_available(Span, Array[Array[Span]], Int32, Int32) -> Array[GroupWindow]?
 
+pub fn padded(Array[Span], before~ : Int32, after~ : Int32) -> Array[Span]?
+
 pub fn rank_group(Array[GroupWindow], Array[Int32], Int32) -> GroupCandidate?
 
 pub fn read_schedule(String) -> Result[Array[Span], Int32]
 
 pub fn repeat_available(Array[WeekdaySchedule], Int32, min_days? : Int32, min_starts? : Int32) -> Array[RepeatWindow]?
 
-pub fn solve(Int32, Int32, Int32, String) -> String
+pub fn solve(Int32, Int32, Int32, String, before? : Int32, after? : Int32) -> String
 
 // Errors
 

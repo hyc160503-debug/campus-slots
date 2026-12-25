@@ -13,11 +13,14 @@ aside{padding:20px 23px;border-radius:20px;border:1px solid #d2ded6;margin:16px 
 <nav aria-label="选择示例"><button>课间复习</button><button>骑协碰头</button><button>录屏排期</button><button>清空安排</button></nav>
 <section><article>
 <h2>今天的安排</h2><div class="flex"><label>最早开始<input id="lo" type="time"></label><label>最晚结束<input id="hi" type="time"></label><label>需要几分钟<input id="dur" type="number" min="1" max="1440" step="1"></label></div>
-<div class="flex top"><strong>已有安排</strong><small>记得算上通勤</small></div><div id="events"></div><button id="add">＋ 增加一段占用时间</button>
+<div class="flex top"><strong>已有安排</strong><small>下方可预留路程时间</small></div><div id="events"></div><button id="add">＋ 增加一段占用时间</button>
 <details><summary>从文字粘贴时段</summary>
 <p>每行一个时间段，例如 9:00–10:20。支持中文冒号和“至”，请只粘贴时间。导入会替换上方已有安排。</p>
 <textarea id="ranges" aria-label="粘贴时段" rows="3" placeholder="9:00–10:20&#10;12:10 至 13:00"></textarea>
 <button id="load">检查并替换</button><span id="warn" role="status"></span></details>
+<details id="buffers"><summary>预留路程和准备时间<span id="reserve"></span></summary>
+<p>每段安排前后都增加这些分钟数。已经单列通勤时，请避免重复计算。</p>
+<div class="flex"><label>每段开始前<input type="number" id="before" min="0" max="1440" step="1" value="0"></label><label>每段结束后<input type="number" id="after" min="0" max="1440" step="1" value="0"></label></div></details>
 </article><article aria-live="polite"><div class="caps">连续空档 · 建议开始时间</div>
 <div id="solution"></div><p id="details"></p><div id="timeline"></div><div class="flex" id="labels"></div>
 <div id="windows"></div><button id="copy">复制时间建议</button>
@@ -195,17 +198,17 @@ var _M0MPB4Iter4nextN6constrS370GcE = 0;
 var _M0MPB4Iter4IterN6constrS379GRPC16string10StringViewE = 0;
 var _M0MPB4Iter4IterN6constrS385GcE = 0;
 var _M0MPC16string10StringView4findN6constrS539 = 0;
-var _M0FP217hyc160503_2ddebug13campus__slots5solveN6recordS1187 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP217hyc160503_2ddebug13campus__slots5solveN6recordS1188 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP217hyc160503_2ddebug13campus__slots13solve_2einnerN6recordS1196 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP217hyc160503_2ddebug13campus__slots13solve_2einnerN6recordS1197 = new _M0TPC16string10StringView("-", 0, 1);
 var _M0MPC16string10StringView4trimN6recordS798 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 var _M0FP217hyc160503_2ddebug13campus__slots12parse__clockN6recordS916 = new _M0TPC16string10StringView(":", 0, 1);
 var _M0FP217hyc160503_2ddebug13campus__slots14read__scheduleN6recordS923 = new _M0TPC16string10StringView("\n", 0, 1);
 var _M0FP217hyc160503_2ddebug13campus__slots14read__scheduleN6recordS924 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP317hyc160503_2ddebug13campus__slots3web13import__timesN6recordS1216 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP317hyc160503_2ddebug13campus__slots3web13import__timesN6recordS1232 = new _M0TPC16string10StringView(",", 0, 1);
 var _M0MPC16string6String4trimN6recordS805 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 var _M0FP217hyc160503_2ddebug13campus__slots10ical__textN6constrS1098 = 110;
-var _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1235 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1236 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1251 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1252 = new _M0TPC16string10StringView(".", 0, 1);
 function _M0MPC16string10StringView12unsafe__view(self, start, end) {
   return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
 }
@@ -2501,11 +2504,38 @@ function _M0FP217hyc160503_2ddebug13campus__slots16group__available(bounds, busy
   }
   return windows;
 }
-function _M0FP217hyc160503_2ddebug13campus__slots5solve(lo, hi, length, blocks) {
+function _M0FP217hyc160503_2ddebug13campus__slots6padded(busy, before, after) {
+  if (before < 0 || (after < 0 || (before > 1440 || after > 1440))) {
+    return undefined;
+  }
+  const reserved = new _M0TPB5ArrayGRP217hyc160503_2ddebug13campus__slots4SpanE([], 0);
+  const _bind = busy.len;
+  const _bind$2 = busy.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const s = _bind$2[_];
+      if (!(s.start >= 0 && (s.start < s.end && s.end <= 1440))) {
+        return undefined;
+      }
+      const _p = s.start - before | 0;
+      const _tmp$2 = _p > 0 ? _p : 0;
+      const _p$2 = s.end + after | 0;
+      _M0MPC15array5Array4pushGRP217hyc160503_2ddebug13campus__slots6WindowE(reserved, new _M0TP217hyc160503_2ddebug13campus__slots4Span(_tmp$2, _p$2 < 1440 ? _p$2 : 1440));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return reserved;
+}
+function _M0FP217hyc160503_2ddebug13campus__slots13solve_2einner(lo, hi, length, blocks, before, after) {
   const items = new _M0TPB5ArrayGRP217hyc160503_2ddebug13campus__slots4SpanE([], 0);
   const _p = "";
   if (!(blocks === _p)) {
-    const _it = _M0MPC16string6String5split(blocks, _M0FP217hyc160503_2ddebug13campus__slots5solveN6recordS1187);
+    const _it = _M0MPC16string6String5split(blocks, _M0FP217hyc160503_2ddebug13campus__slots13solve_2einnerN6recordS1196);
     while (true) {
       const _bind = _M0MPB4Iter4nextGRPC16string10StringViewE(_it);
       if (_bind === undefined) {
@@ -2513,7 +2543,7 @@ function _M0FP217hyc160503_2ddebug13campus__slots5solve(lo, hi, length, blocks) 
       } else {
         const _Some = _bind;
         const _row = _Some;
-        const fields = _M0MPB4Iter9to__arrayGRPC16string10StringViewE(_M0MPC16string10StringView5split(_row, _M0FP217hyc160503_2ddebug13campus__slots5solveN6recordS1188));
+        const fields = _M0MPB4Iter9to__arrayGRPC16string10StringViewE(_M0MPC16string10StringView5split(_row, _M0FP217hyc160503_2ddebug13campus__slots13solve_2einnerN6recordS1197));
         if (fields.len !== 2) {
           return "invalid";
         }
@@ -2530,36 +2560,43 @@ function _M0FP217hyc160503_2ddebug13campus__slots5solve(lo, hi, length, blocks) 
       }
     }
   }
-  const _bind = _M0FP217hyc160503_2ddebug13campus__slots9available(new _M0TP217hyc160503_2ddebug13campus__slots4Span(lo, hi), items, length);
+  const _bind = _M0FP217hyc160503_2ddebug13campus__slots6padded(items, before, after);
   if (_bind === undefined) {
     return "invalid";
   } else {
     const _Some = _bind;
-    const _plan = _Some;
-    const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-    const _p$2 = _M0MPC13int3Int18to__string_2einner(_plan.longest, 10);
-    out.val = `${out.val}${_p$2}`;
-    const _bind$2 = _plan.windows;
-    const _bind$3 = _bind$2.len;
-    const _bind$4 = _bind$2.buf;
-    let _tmp = 0;
-    while (true) {
-      const _ = _tmp;
-      if (_ < _bind$3) {
-        const w = _bind$4[_];
-        const _p$3 = `|${_M0MPC13int3Int18to__string_2einner(w.earliest, 10)}-${_M0MPC13int3Int18to__string_2einner(w.latest, 10)}`;
-        out.val = `${out.val}${_p$3}`;
-        _tmp = _ + 1 | 0;
-        continue;
-      } else {
-        break;
+    const _occupied = _Some;
+    const _bind$2 = _M0FP217hyc160503_2ddebug13campus__slots9available(new _M0TP217hyc160503_2ddebug13campus__slots4Span(lo, hi), _occupied, length);
+    if (_bind$2 === undefined) {
+      return "invalid";
+    } else {
+      const _Some$2 = _bind$2;
+      const _plan = _Some$2;
+      const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$2 = _M0MPC13int3Int18to__string_2einner(_plan.longest, 10);
+      out.val = `${out.val}${_p$2}`;
+      const _bind$3 = _plan.windows;
+      const _bind$4 = _bind$3.len;
+      const _bind$5 = _bind$3.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind$4) {
+          const w = _bind$5[_];
+          const _p$3 = `|${_M0MPC13int3Int18to__string_2einner(w.earliest, 10)}-${_M0MPC13int3Int18to__string_2einner(w.latest, 10)}`;
+          out.val = `${out.val}${_p$3}`;
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
       }
+      return out.val;
     }
-    return out.val;
   }
 }
-function _M0FP317hyc160503_2ddebug13campus__slots3web4plan(lo, hi, duration, busy) {
-  return _M0FP217hyc160503_2ddebug13campus__slots5solve(lo, hi, duration, busy);
+function _M0FP317hyc160503_2ddebug13campus__slots3web4plan(lo, hi, duration, busy, before, after) {
+  return _M0FP217hyc160503_2ddebug13campus__slots13solve_2einner(lo, hi, duration, busy, before, after);
 }
 function _M0FP317hyc160503_2ddebug13campus__slots3web13import__times(source) {
   const _bind = _M0FP217hyc160503_2ddebug13campus__slots14read__schedule(source);
@@ -2585,7 +2622,7 @@ function _M0FP317hyc160503_2ddebug13campus__slots3web13import__times(source) {
         break;
       }
     }
-    return _M0MPC15array5Array4joinGsE(entries, _M0FP317hyc160503_2ddebug13campus__slots3web13import__timesN6recordS1216);
+    return _M0MPC15array5Array4joinGsE(entries, _M0FP317hyc160503_2ddebug13campus__slots3web13import__timesN6recordS1232);
   }
 }
 function _M0FP317hyc160503_2ddebug13campus__slots3web12to__calendar(date, begin, length, title, uid, stamp) {
@@ -2597,7 +2634,7 @@ function _M0FP317hyc160503_2ddebug13campus__slots3web12to__calendar(date, begin,
 function _M0FP317hyc160503_2ddebug13campus__slots3web10collective(lo, hi, length, people, minimum, weekdays, preference) {
   const bounds = new _M0TP217hyc160503_2ddebug13campus__slots4Span(lo, hi);
   const schedules = new _M0TPB5ArrayGRPB5ArrayGRP217hyc160503_2ddebug13campus__slots4SpanEE([], 0);
-  const _it = _M0MPC16string6String5split(people, _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1235);
+  const _it = _M0MPC16string6String5split(people, _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1251);
   while (true) {
     const _bind = _M0MPB4Iter4nextGRPC16string10StringViewE(_it);
     if (_bind === undefined) {
@@ -2605,7 +2642,7 @@ function _M0FP317hyc160503_2ddebug13campus__slots3web10collective(lo, hi, length
     } else {
       const _Some = _bind;
       const _line = _Some;
-      if (_M0IPC16string10StringViewPB2Eq5equal(_M0MPC16string10StringView4trim(_line, undefined), _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1236)) {
+      if (_M0IPC16string10StringViewPB2Eq5equal(_M0MPC16string10StringView4trim(_line, undefined), _M0FP317hyc160503_2ddebug13campus__slots3web10collectiveN6recordS1252)) {
         _M0MPC15array5Array4pushGRP217hyc160503_2ddebug13campus__slots6WindowE(schedules, new _M0TPB5ArrayGRP217hyc160503_2ddebug13campus__slots4SpanE([], 0));
         continue;
       }
@@ -2821,7 +2858,10 @@ $('save').onclick=()=>{
 function update(){
  $('cal').hidden=true;choices=[];const a=minute($('lo').value),b=minute($('hi').value),d=Number($('dur').value)
  const list=Array.from($('events').children,r=>[minute(r.children[1].value),minute(r.children[3].value)])
- const v=Number.isInteger(d)&&d>0&&d<=1440?plan(a,b,d,list.map(x=>x.join('-')).join(',')):'invalid'
+ const padding=['before','after'].map(k=>$(k).valueAsNumber)
+ const validPad=padding.every(t=>Number.isInteger(t)&&t>=0&&t<=1440)
+ $('reserve').textContent=!validPad?' · 请检查':padding.some(Boolean)?' · 前 '+padding[0]+' / 后 '+padding[1]+' 分钟':''
+ const v=Number.isInteger(d)&&d>0&&d<=1440&&validPad?plan(a,b,d,list.map(x=>x.join('-')).join(','),...padding):'invalid'
  $('windows').replaceChildren();$('timeline').replaceChildren();$('labels').replaceChildren();$('copy').disabled=true;$('copy').textContent='复制时间建议'
  if(v==='invalid'){$('solution').textContent='检查一下时间';$('details').textContent='起止时间要填全，结束应晚于开始。时长请填 1 到 1440 的整数。';return}
  const [max,...pieces]=v.split('|')
@@ -2858,14 +2898,14 @@ $('load').onclick=()=>{
 }
 const buttons=[...document.querySelectorAll('nav button')]
 function edit(){buttons.forEach(b=>b.classList.remove('on'));update()}
-function reset(i){
+function reset(i){ $('after').value=$('before').value=0;
  $('summary').value=['专注复习','骑协碰头','录屏','专注时间'][i];const [s,e,d,list]=demos[i];$('lo').value=s;$('hi').value=e;$('dur').value=d;$('events').replaceChildren()
  list.forEach(x=>add(...x));buttons.forEach((b,j)=>b.classList.toggle('on',i===j));update()
 }
 buttons.forEach((b,i)=>b.onclick=()=>reset(i))
 $('add').onclick=()=>{add();edit();$('events').lastChild.firstChild.focus()}
 $('copy').onclick=async()=>{let msg='连续 '+$('dur').value+' 分钟可安排在 '+rec;try{await navigator.clipboard.writeText(msg);$('copy').textContent='已复制'}catch{$('details').textContent=msg;$('copy').textContent='请长按或选中上方文字复制'}}
-document.querySelector('section').addEventListener('input',e=>{if(!e.target.closest('details'))edit()});reset(0)
+document.querySelector('section').addEventListener('input',e=>{if(!e.target.closest('details')||e.target.closest('#buffers'))edit()});reset(0)
 let week=false
 let saved=['17:00–18:00, 19:10–20:00\n17:50–18:20,19:10–20:00\n19:00–21:00','17:00–18:30\n19:00–20:00\n17:00–18:00\n.\n18:00–21:00']
 const solveClub=()=>{

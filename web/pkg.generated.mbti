@@ -6,7 +6,7 @@ pub fn collective(Int32, Int32, Int32, String, Int32, Bool, Int32) -> String
 
 pub fn import_times(String) -> String
 
-pub fn plan(Int32, Int32, Int32, String) -> String
+pub fn plan(Int32, Int32, Int32, String, Int32, Int32) -> String
 
 pub fn to_calendar(String, Int32, Int32, String, String, String) -> String
 

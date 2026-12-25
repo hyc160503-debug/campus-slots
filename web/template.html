@@ -13,11 +13,14 @@ aside{padding:20px 23px;border-radius:20px;border:1px solid #d2ded6;margin:16px 
 <nav aria-label="选择示例"><button>课间复习</button><button>骑协碰头</button><button>录屏排期</button><button>清空安排</button></nav>
 <section><article>
 <h2>今天的安排</h2><div class="flex"><label>最早开始<input id="lo" type="time"></label><label>最晚结束<input id="hi" type="time"></label><label>需要几分钟<input id="dur" type="number" min="1" max="1440" step="1"></label></div>
-<div class="flex top"><strong>已有安排</strong><small>记得算上通勤</small></div><div id="events"></div><button id="add">＋ 增加一段占用时间</button>
+<div class="flex top"><strong>已有安排</strong><small>下方可预留路程时间</small></div><div id="events"></div><button id="add">＋ 增加一段占用时间</button>
 <details><summary>从文字粘贴时段</summary>
 <p>每行一个时间段，例如 9:00–10:20。支持中文冒号和“至”，请只粘贴时间。导入会替换上方已有安排。</p>
 <textarea id="ranges" aria-label="粘贴时段" rows="3" placeholder="9:00–10:20&#10;12:10 至 13:00"></textarea>
 <button id="load">检查并替换</button><span id="warn" role="status"></span></details>
+<details id="buffers"><summary>预留路程和准备时间<span id="reserve"></span></summary>
+<p>每段安排前后都增加这些分钟数。已经单列通勤时，请避免重复计算。</p>
+<div class="flex"><label>每段开始前<input type="number" id="before" min="0" max="1440" step="1" value="0"></label><label>每段结束后<input type="number" id="after" min="0" max="1440" step="1" value="0"></label></div></details>
 </article><article aria-live="polite"><div class="caps">连续空档 · 建议开始时间</div>
 <div id="solution"></div><p id="details"></p><div id="timeline"></div><div class="flex" id="labels"></div>
 <div id="windows"></div><button id="copy">复制时间建议</button>
@@ -63,7 +66,10 @@ $('save').onclick=()=>{
 function update(){
  $('cal').hidden=true;choices=[];const a=minute($('lo').value),b=minute($('hi').value),d=Number($('dur').value)
  const list=Array.from($('events').children,r=>[minute(r.children[1].value),minute(r.children[3].value)])
- const v=Number.isInteger(d)&&d>0&&d<=1440?plan(a,b,d,list.map(x=>x.join('-')).join(',')):'invalid'
+ const padding=['before','after'].map(k=>$(k).valueAsNumber)
+ const validPad=padding.every(t=>Number.isInteger(t)&&t>=0&&t<=1440)
+ $('reserve').textContent=!validPad?' · 请检查':padding.some(Boolean)?' · 前 '+padding[0]+' / 后 '+padding[1]+' 分钟':''
+ const v=Number.isInteger(d)&&d>0&&d<=1440&&validPad?plan(a,b,d,list.map(x=>x.join('-')).join(','),...padding):'invalid'
  $('windows').replaceChildren();$('timeline').replaceChildren();$('labels').replaceChildren();$('copy').disabled=true;$('copy').textContent='复制时间建议'
  if(v==='invalid'){$('solution').textContent='检查一下时间';$('details').textContent='起止时间要填全，结束应晚于开始。时长请填 1 到 1440 的整数。';return}
  const [max,...pieces]=v.split('|')
@@ -100,14 +106,14 @@ $('load').onclick=()=>{
 }
 const buttons=[...document.querySelectorAll('nav button')]
 function edit(){buttons.forEach(b=>b.classList.remove('on'));update()}
-function reset(i){
+function reset(i){ $('after').value=$('before').value=0;
  $('summary').value=['专注复习','骑协碰头','录屏','专注时间'][i];const [s,e,d,list]=demos[i];$('lo').value=s;$('hi').value=e;$('dur').value=d;$('events').replaceChildren()
  list.forEach(x=>add(...x));buttons.forEach((b,j)=>b.classList.toggle('on',i===j));update()
 }
 buttons.forEach((b,i)=>b.onclick=()=>reset(i))
 $('add').onclick=()=>{add();edit();$('events').lastChild.firstChild.focus()}
 $('copy').onclick=async()=>{let msg='连续 '+$('dur').value+' 分钟可安排在 '+rec;try{await navigator.clipboard.writeText(msg);$('copy').textContent='已复制'}catch{$('details').textContent=msg;$('copy').textContent='请长按或选中上方文字复制'}}
-document.querySelector('section').addEventListener('input',e=>{if(!e.target.closest('details'))edit()});reset(0)
+document.querySelector('section').addEventListener('input',e=>{if(!e.target.closest('details')||e.target.closest('#buffers'))edit()});reset(0)
 let week=false
 let saved=['17:00–18:00, 19:10–20:00\n17:50–18:20,19:10–20:00\n19:00–21:00','17:00–18:30\n19:00–20:00\n17:00–18:00\n.\n18:00–21:00']
 const solveClub=()=>{
