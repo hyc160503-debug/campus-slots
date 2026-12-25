@@ -1,0 +1,5 @@
+import {
+  "hyc160503-debug/campus_slots" @lib,
+}
+
+pkgtype(kind: "executable")

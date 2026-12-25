@@ -1,0 +1,36 @@
+// Generated file, DON'T EDIT IT
+package "hyc160503-debug/campus_slots"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn available(Span, Array[Span], Int32) -> Plan?
+
+pub fn solve(Int32, Int32, Int32, String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Plan {
+  longest : Int32
+  windows : Array[Window]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start : Int32
+  end : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Window {
+  earliest : Int32
+  latest : Int32
+}
+
+// Type aliases
+
+// Traits

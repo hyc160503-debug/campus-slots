@@ -1,0 +1,9 @@
+import {
+  "hyc160503-debug/campus_slots" @lib,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)
