@@ -8,6 +8,8 @@ import {
 // Values
 pub fn available(Span, Array[Span], Int32) -> Plan?
 
+pub fn export_ical(String, Span, String, uid~ : String, dtstamp~ : String, description? : String, location? : String) -> String?
+
 pub fn group_available(Span, Array[Array[Span]], Int32, Int32) -> Array[GroupWindow]?
 
 pub fn rank_group(Array[GroupWindow], Array[Int32], Int32) -> GroupCandidate?
