@@ -2,6 +2,8 @@
 package "hyc160503-debug/campus_slots/web"
 
 // Values
+pub fn collective(Int32, Int32, Int32, String, Int32, Bool, Int32) -> String
+
 pub fn import_times(String) -> String
 
 pub fn plan(Int32, Int32, Int32, String) -> String
